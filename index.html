@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Francês Fluido com Daby</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .correct-answer { border-color: #10b981 !important; background-color: #ecfdf5 !important; }
+    .incorrect-answer { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen p-4 md:p-8">
+<div class="max-w-6xl mx-auto">
+
+  <header class="mb-10 text-center space-y-2">
+    <div class="inline-flex items-center justify-center p-3 bg-blue-600 text-white rounded-2xl mb-4 shadow-lg shadow-blue-200">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+      </svg>
+    </div>
+    <h1 class="text-4xl font-black tracking-tight text-slate-800">
+      Francês Fluido <span class="text-blue-600">com Daby</span>
+    </h1>
+    <p class="text-slate-500 max-w-lg mx-auto">
+      Domine as ligações, elisões e expressões que os franceses realmente usam.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <nav id="tab-container" class="lg:col-span-4 space-y-2 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar"></nav>
+    <main class="lg:col-span-8">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200 border border-slate-100 p-8 min-h-[500px] flex flex-col relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-8 -mt-8 opacity-50"></div>
+        <div id="content-display" class="relative z-10 flex-1 overflow-y-auto"></div>
+        <div class="mt-8 flex justify-between gap-4 relative z-10 pt-4 border-t border-slate-100">
+          <button id="prev-btn" class="px-6 py-3 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">← Anterior</button>
+          <button id="next-btn" class="px-6 py-3 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">Próxima →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="mt-12 text-center text-slate-400 text-sm">
+    <p>Criado com dedicação por Daby • 2024</p>
+  </footer>
+</div>
+
+<script>
+let activeTab = 0;
+
+const phrasesData = [
+  {
+    title: "🧭 Mapa do Francês Fluido",
+    translation: "Guia rápido: ligações, elisões e ON vs NOUS",
+    isOverview: true
+  },
+  {
+    title: "Coup de main",
+    translation: "Ajuda / Mãozinha",
+    writing: "Coup de main",
+    native: "Cou d'main",
+    brazilian: "Cu d'mẽ",
+    context: "✅ FORMAL E INFORMAL — Pedir ou oferecer ajuda rápida.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' desaparece por elisão: 'd''. Resultado: 'Cou d'main'.",
+    exampleSentence: "Peux-tu me donner un coup de main ?",
+    exampleTranslation: "Você pode me dar uma mãozinha?",
+    exerciseSituation: "Você precisa de ajuda para carregar algo.",
+    exerciseQuestionFr: "Comment demandes-tu « Uma mãozinha »?",
+    exerciseQuestionPt: "Como você pede « Uma mãozinha »?",
+    exerciseCorrectAnswer: ["Un coup de main, s'il te plaît","un coup de main, s'il te plaît","un coup de main s'il te plaît"]
+  },
+  {
+    title: "Coup de tête",
+    translation: "Decisão impulsiva / Cabeçada",
+    writing: "Coup de tête",
+    native: "Cou d'tête",
+    brazilian: "Cu d'tét",
+    context: "✅ INFORMAL — Agir de forma impulsiva, sem pensar.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'tét'.",
+    exampleSentence: "Il a agi sur un coup de tête.",
+    exampleTranslation: "Ele agiu por impulso.",
+    exerciseSituation: "Descreva alguém que tomou uma decisão impulsiva.",
+    exerciseQuestionFr: "Comment dis-tu « Ele agiu por impulso »?",
+    exerciseQuestionPt: "Como você diz « Ele agiu por impulso »?",
+    exerciseCorrectAnswer: ["Il a agi sur un coup de tête","il a agi sur un coup de tête"]
+  },
+  {
+    title: "Coup de pied",
+    translation: "Chute",
+    writing: "Coup de pied",
+    native: "Cou d'pied",
+    brazilian: "Cu d'piê",
+    context: "✅ FORMAL E INFORMAL — Literal (futebol) ou figurado.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'piê'.",
+    exampleSentence: "Il a donné un coup de pied dans le ballon.",
+    exampleTranslation: "Ele deu um chute na bola.",
+    exerciseSituation: "Descreva um jogador chutando a bola.",
+    exerciseQuestionFr: "Comment dis-tu « Ele deu um chute na bola »?",
+    exerciseQuestionPt: "Como você diz « Ele deu um chute na bola »?",
+    exerciseCorrectAnswer: ["Il a donné un coup de pied dans le ballon","il a donné un coup de pied dans le ballon"]
+  },
+  {
+    title: "Coup de foudre",
+    translation: "Paixão à primeira vista / Raio",
+    writing: "Coup de foudre",
+    native: "Cou d'foudre",
+    brazilian: "Cu d'fudr",
+    context: "✅ FORMAL E INFORMAL — Literalmente 'golpe de raio', amor instantâneo.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'fudr'.",
+    exampleSentence: "C'est le coup de foudre entre eux.",
+    exampleTranslation: "É amor à primeira vista entre eles.",
+    exerciseSituation: "Fale de um casal que se apaixonou instantaneamente.",
+    exerciseQuestionFr: "Comment dis-tu « Foi amor à primeira vista »?",
+    exerciseQuestionPt: "Como você diz « Foi amor à primeira vista »?",
+    exerciseCorrectAnswer: ["C'est le coup de foudre","c'est le coup de foudre"]
+  },
+  {
+    title: "Coup de soleil",
+    translation: "Queimadura de sol",
+    writing: "Coup de soleil",
+    native: "Cou d'soleil",
+    brazilian: "Cu d'solêi",
+    context: "✅ FORMAL E INFORMAL — Insolação leve, pele queimada.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'solêi'.",
+    exampleSentence: "J'ai attrapé un coup de soleil à la plage.",
+    exampleTranslation: "Peguei uma queimadura de sol na praia.",
+    exerciseSituation: "Você volta da praia com a pele vermelha.",
+    exerciseQuestionFr: "Comment dis-tu « Peguei uma queimadura de sol »?",
+    exerciseQuestionPt: "Como você diz « Peguei uma queimadura de sol »?",
+    exerciseCorrectAnswer: ["J'ai attrapé un coup de soleil","j'ai attrapé un coup de soleil"]
+  },
+  {
+    title: "Coup de fil",
+    translation: "Ligação telefônica rápida",
+    writing: "Coup de fil",
+    native: "Cou d'fil",
+    brazilian: "Cu d'fil",
+    context: "✅ FORMAL E INFORMAL — Dar um toque, uma ligada rápida.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'fil'.",
+    exampleSentence: "Je te passe un coup de fil ce soir.",
+    exampleTranslation: "Vou te ligar esta noite.",
+    exerciseSituation: "Você avisa que vai ligar para alguém.",
+    exerciseQuestionFr: "Comment dis-tu « Vou te ligar mais tarde »?",
+    exerciseQuestionPt: "Como você diz « Vou te ligar mais tarde »?",
+    exerciseCorrectAnswer: ["Je te passe un coup de fil plus tard","je te passe un coup de fil plus tard"]
+  },
+  {
+    title: "Coup de chance",
+    translation: "Golpe de sorte",
+    writing: "Coup de chance",
+    native: "Cou d'chance",
+    brazilian: "Cu d'chãs",
+    context: "✅ FORMAL E INFORMAL — Algo que acontece por pura sorte.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'chãs'.",
+    exampleSentence: "C'était un coup de chance de trouver ce travail.",
+    exampleTranslation: "Foi um golpe de sorte encontrar esse trabalho.",
+    exerciseSituation: "Você fala de uma oportunidade inesperada.",
+    exerciseQuestionFr: "Comment dis-tu « Foi um golpe de sorte »?",
+    exerciseQuestionPt: "Como você diz « Foi um golpe de sorte »?",
+    exerciseCorrectAnswer: ["C'était un coup de chance","c'était un coup de chance"]
+  },
+  {
+    title: "Coup de blues",
+    translation: "Tristeza / Deprê",
+    writing: "Coup de blues",
+    native: "Cou d'blues",
+    brazilian: "Cu d'bluz",
+    context: "✅ INFORMAL — Melancolia leve, baixo astral.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'bluz'.",
+    exampleSentence: "J'ai un petit coup de blues ce soir.",
+    exampleTranslation: "Estou meio deprê esta noite.",
+    exerciseSituation: "Você quer dizer que está triste sem motivo claro.",
+    exerciseQuestionFr: "Comment dis-tu « Estou meio deprê »?",
+    exerciseQuestionPt: "Como você diz « Estou meio deprê »?",
+    exerciseCorrectAnswer: ["J'ai un petit coup de blues","j'ai un petit coup de blues"]
+  },
+  {
+    title: "Coup de gueule",
+    translation: "Bronca / Explosão de raiva",
+    writing: "Coup de gueule",
+    native: "Cou d'gueule",
+    brazilian: "Cu d'gêl",
+    context: "✅ INFORMAL — Dar uma bronca forte, esporro.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'gêl'.",
+    exampleSentence: "Il a poussé un coup de gueule contre le patron.",
+    exampleTranslation: "Ele deu uma bronca no chefe.",
+    exerciseSituation: "Descreva alguém que fez uma grande reclamação.",
+    exerciseQuestionFr: "Comment dis-tu « Ele deu uma bronca »?",
+    exerciseQuestionPt: "Como você diz « Ele deu uma bronca »?",
+    exerciseCorrectAnswer: ["Il a poussé un coup de gueule","il a poussé un coup de gueule"]
+  },
+  {
+    title: "Coup de barre",
+    translation: "Cansaço súbito / Baque",
+    writing: "Coup de barre",
+    native: "Cou d'barre",
+    brazilian: "Cu d'bar",
+    context: "✅ INFORMAL — Baque de cansaço repentino, geralmente após o almoço.",
+    explanation: "O 'p' de 'coup' é mudo. O 'e' de 'de' é elidido: 'd''. Soa 'Cu d'bar'.",
+    exampleSentence: "Après le déjeuner, j'ai eu un coup de barre.",
+    exampleTranslation: "Depois do almoço, me deu um baque de cansaço.",
+    exerciseSituation: "Você quer dizer que bateu aquele sono depois do almoço.",
+    exerciseQuestionFr: "Comment dis-tu « Me deu um baque de cansaço »?",
+    exerciseQuestionPt: "Como você diz « Me deu um baque de cansaço »?",
+    exerciseCorrectAnswer: ["J'ai eu un coup de barre","j'ai eu un coup de barre"]
+  },
+  {
+    title: "De longs et de courts métrages",
+    translation: "Longas e curtas-metragens",
+    writing: "De longs et de courts métrages",
+    native: "De lon-z-è de cour métrage",
+    brazilian: "Dê lõ-zê dê cur mêtráj",
+    context: "✅ FORMAL — Falar de filmes de diferentes durações.",
+    explanation: "O 's' final de 'longs' vira 'z' e se liga ao 'e' de 'et'. Ligação obrigatória aqui.",
+    exampleSentence: "Nous avons étudié de longs et de courts métrages.",
+    exampleTranslation: "Estudamos longas e curtas-metragens.",
+    exerciseSituation: "Você fala de um curso de cinema que cobre ambos os formatos.",
+    exerciseQuestionFr: "Comment dis-tu « Longas e curtas-metragens »?",
+    exerciseQuestionPt: "Como você diz « Longas e curtas-metragens »?",
+    exerciseCorrectAnswer: ["De longs et de courts métrages","de longs et de courts métrages"]
+  },
+  {
+    title: "Les yeux fermés",
+    translation: "Os olhos fechados",
+    writing: "Les yeux fermés",
+    native: "Lè-z-yeu fermé",
+    brazilian: "Lê-ziê fermê",
+    context: "✅ FORMAL E INFORMAL — Descrever olhos fechados.",
+    explanation: "O 's' de 'les' se liga ao 'y' de 'yeux', produzindo 'lè-z-yeu'.",
+    exampleSentence: "Il a traversé la rue les yeux fermés.",
+    exampleTranslation: "Ele atravessou a rua com os olhos fechados.",
+    exerciseSituation: "Descreva alguém que atravessa a rua sem olhar.",
+    exerciseQuestionFr: "Comment dis-tu « Os olhos fechados »?",
+    exerciseQuestionPt: "Como você diz « Os olhos fechados »?",
+    exerciseCorrectAnswer: ["Les yeux fermés","les yeux fermés"]
+  },
+  {
+    title: "Nous irons ensemble à la plage",
+    translation: "Nós iremos juntos à praia (formal)",
+    writing: "Nous irons ensemble à la plage",
+    native: "Nou-z-iron-z-ensemble à la plage",
+    brazilian: "Nu-zirõ-zãsãbl á la pláj",
+    context: "✅ FORMAL — Planejamento em grupo.",
+    explanation: "'s' de 'nous' liga ao 'i' de 'irons'. 's' de 'irons' liga ao 'e' de 'ensemble'.",
+    exampleSentence: "Demain, nous irons ensemble à la plage.",
+    exampleTranslation: "Amanhã, iremos juntos à praia.",
+    exerciseSituation: "Você convida um grupo para ir à praia formalmente.",
+    exerciseQuestionFr: "Comment proposes-tu « Vamos à praia juntos » (formal)?",
+    exerciseQuestionPt: "Como você propõe « Vamos à praia juntos » (formal)?",
+    exerciseCorrectAnswer: ["Nous irons ensemble à la plage","nous irons ensemble à la plage"]
+  },
+  {
+    title: "On ira ensemble à la plage",
+    translation: "A gente vai à praia juntos (informal)",
+    writing: "On ira ensemble à la plage",
+    native: "On-n-ira-z-ensemble à la plage",
+    brazilian: "Õ-nirá-zãsãbl á la pláj",
+    context: "✅ INFORMAL — Conversa casual entre amigos.",
+    explanation: "'n' de 'on' liga ao 'i' de 'ira'. 's' de 'ira' (teórico) liga ao 'e' de 'ensemble'.",
+    exampleSentence: "Demain, on ira ensemble à la plage.",
+    exampleTranslation: "Amanhã, a gente vai à praia juntos.",
+    exerciseSituation: "Convite informal para a praia.",
+    exerciseQuestionFr: "Comment proposes-tu « Vamos à praia juntos » (informal)?",
+    exerciseQuestionPt: "Como você propõe « Vamos à praia juntos » (informal)?",
+    exerciseCorrectAnswer: ["On ira ensemble à la plage","on ira ensemble à la plage"]
+  },
+  {
+    title: "Vous en voulez plus ?",
+    translation: "Vocês querem mais disso?",
+    writing: "Vous en voulez plus ?",
+    native: "Vou-z-en voulez plus ?",
+    brazilian: "Vu-zã vulê plü?",
+    context: "✅ FORMAL E INFORMAL — Perguntar se alguém quer mais.",
+    explanation: "'s' de 'vous' se liga ao 'e' de 'en'.",
+    exampleSentence: "Vous avez fini ? Vous en voulez plus ?",
+    exampleTranslation: "Terminaram? Querem mais?",
+    exerciseSituation: "Você oferece mais comida ou bebida.",
+    exerciseQuestionFr: "Comment demandes-tu « Vocês querem mais »?",
+    exerciseQuestionPt: "Como você pergunta « Vocês querem mais »?",
+    exerciseCorrectAnswer: ["Vous en voulez plus ?","vous en voulez plus ?","Vous en voulez plus","vous en voulez plus"]
+  },
+  {
+    title: "Ils ont eu des nouvelles",
+    translation: "Eles tiveram notícias",
+    writing: "Ils ont eu des nouvelles",
+    native: "Il-z-on-t-eu des nouvelles",
+    brazilian: "Il-zõ-tü dê nuvél",
+    context: "✅ FORMAL — Informar que alguém recebeu notícias.",
+    explanation: "'s' de 'ils' liga ao 'o' de 'ont'. 't' de 'ont' liga ao 'e' de 'eu'.",
+    exampleSentence: "Ils ont eu des nouvelles de leurs amis.",
+    exampleTranslation: "Eles receberam notícias dos amigos.",
+    exerciseSituation: "Você conta que alguém recebeu novidades.",
+    exerciseQuestionFr: "Comment dis-tu « Eles receberam notícias »?",
+    exerciseQuestionPt: "Como você diz « Eles receberam notícias »?",
+    exerciseCorrectAnswer: ["Ils ont eu des nouvelles","ils ont eu des nouvelles"]
+  },
+  {
+    title: "Elles y sont restées",
+    translation: "Elas ficaram lá",
+    writing: "Elles y sont restées",
+    native: "El-z-i sont resté",
+    brazilian: "El-zi sõ restê",
+    context: "✅ FORMAL — Grupo feminino que permaneceu em algum lugar.",
+    explanation: "'s' de 'elles' se liga ao 'y' de 'y'.",
+    exampleSentence: "Après la fête, elles y sont restées jusqu'à tard.",
+    exampleTranslation: "Depois da festa, elas ficaram lá até tarde.",
+    exerciseSituation: "Você descreve que as meninas permaneceram no local.",
+    exerciseQuestionFr: "Comment dis-tu « Elas ficaram lá »?",
+    exerciseQuestionPt: "Como você diz « Elas ficaram lá »?",
+    exerciseCorrectAnswer: ["Elles y sont restées","elles y sont restées"]
+  },
+  {
+    title: "Un grand et bel immeuble",
+    translation: "Um grande e belo prédio",
+    writing: "Un grand et bel immeuble",
+    native: "Un gran-t-è bel-l-immeuble",
+    brazilian: "Ã grã-tê bel-limêbl",
+    context: "✅ FORMAL — Descrever um edifício imponente.",
+    explanation: "'d' de 'grand' liga ao 'e' de 'et'. 'l' de 'bel' liga ao 'i' de 'immeuble'.",
+    exampleSentence: "Nous avons visité un grand et bel immeuble historique.",
+    exampleTranslation: "Visitamos um grande e belo prédio histórico.",
+    exerciseSituation: "Você fala de um prédio que impressionou.",
+    exerciseQuestionFr: "Comment dis-tu « Um grande e belo prédio »?",
+    exerciseQuestionPt: "Como você diz « Um grande e belo prédio »?",
+    exerciseCorrectAnswer: ["Un grand et bel immeuble","un grand et bel immeuble"]
+  },
+  {
+    title: "C'est un excellent investissement",
+    translation: "É um excelente investimento",
+    writing: "C'est un excellent investissement",
+    native: "Cè-t-un-n-excellent-t-investissement",
+    brazilian: "Sê-tã-nêkselã-tẽvestismã",
+    context: "✅ FORMAL — Avaliar um investimento muito bom.",
+    explanation: "'t' de 'c'est' liga ao 'u' de 'un'. 'n' de 'un' liga ao 'e' de 'excellent'. 't' de 'excellent' liga ao 'i' de 'investissement'.",
+    exampleSentence: "Acheter cette maison, c'est un excellent investissement.",
+    exampleTranslation: "Comprar essa casa é um excelente investimento.",
+    exerciseSituation: "Você recomenda um investimento.",
+    exerciseQuestionFr: "Comment dis-tu « É um excelente investimento »?",
+    exerciseQuestionPt: "Como você diz « É um excelente investimento »?",
+    exerciseCorrectAnswer: ["C'est un excellent investissement","c'est un excellent investissement"]
+  },
+  {
+    title: "De bons et de mauvais souvenirs",
+    translation: "Boas e más lembranças",
+    writing: "De bons et de mauvais souvenirs",
+    native: "De bon-z-è de mauvai souvenir",
+    brazilian: "Dê bõ-zê dê movê suvenír",
+    context: "✅ FORMAL — Falar de memórias boas e ruins.",
+    explanation: "'s' de 'bons' liga ao 'e' de 'et'. 's' de 'mauvais' é mudo antes de consoante.",
+    exampleSentence: "J'ai de bons et de mauvais souvenirs de mon enfance.",
+    exampleTranslation: "Tenho boas e más lembranças da minha infância.",
+    exerciseSituation: "Você reflete sobre a infância.",
+    exerciseQuestionFr: "Comment dis-tu « Boas e más lembranças »?",
+    exerciseQuestionPt: "Como você diz « Boas e más lembranças »?",
+    exerciseCorrectAnswer: ["De bons et de mauvais souvenirs","de bons et de mauvais souvenirs"]
+  },
+  {
+    title: "Il y a des gens qui attendent",
+    translation: "Há pessoas que esperam (formal)",
+    writing: "Il y a des gens qui attendent",
+    native: "Il y a des gen-z-qui attendent",
+    brazilian: "Il iá dê jã-zki atãd",
+    context: "✅ FORMAL — Indicar que há pessoas aguardando.",
+    explanation: "'s' de 'gens' é pronunciado como 'z' e se liga ao 'q' de 'qui'.",
+    exampleSentence: "Il y a des gens qui attendent le bus.",
+    exampleTranslation: "Há pessoas esperando o ônibus.",
+    exerciseSituation: "Você avisa que há fila.",
+    exerciseQuestionFr: "Comment dis-tu « Há pessoas que esperam » (formal)?",
+    exerciseQuestionPt: "Como você diz « Há pessoas que esperam » (formal)?",
+    exerciseCorrectAnswer: ["Il y a des gens qui attendent","il y a des gens qui attendent"]
+  },
+  {
+    title: "Y'a des gens qui attendent",
+    translation: "Tem gente esperando (informal)",
+    writing: "Y'a des gens qui attendent",
+    native: "Y'a des gen-z-qui attendent",
+    brazilian: "Iá dê jã-zki atãd",
+    context: "✅ INFORMAL — Versão contraída e natural.",
+    explanation: "'il' é omitido na fala informal. 's' de 'gens' → 'z' ligado ao 'q' de 'qui'.",
+    exampleSentence: "Y'a des gens qui attendent dehors.",
+    exampleTranslation: "Tem gente esperando lá fora.",
+    exerciseSituation: "Você avisa informalmente que tem fila.",
+    exerciseQuestionFr: "Comment dis-tu « Tem gente esperando » (informal)?",
+    exerciseQuestionPt: "Como você diz « Tem gente esperando » (informal)?",
+    exerciseCorrectAnswer: ["Y'a des gens qui attendent","y'a des gens qui attendent"]
+  },
+
+  { title: "🎯 Exercícios Finais", translation: "Teste seu conhecimento", isExerciseTab: true }
+];
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderTabs() {
+  const container = document.getElementById("tab-container");
+  container.innerHTML = phrasesData.map((p, i) => `
+    <button onclick="selectTab(${i})"
+      class="w-full text-left px-4 py-3 rounded-xl border-2 transition-all duration-200
+      ${i === activeTab
+        ? "bg-blue-50 border-blue-500 text-blue-700"
+        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"}">
+      <span class="block font-bold text-sm">${p.title}</span>
+      <span class="block text-xs mt-0.5 ${i === activeTab ? "text-blue-400" : "text-slate-400"}">${p.translation}</span>
+    </button>
+  `).join("");
+}
+
+function renderContent() {
+  const display = document.getElementById("content-display");
+  const phrase = phrasesData[activeTab];
+  document.getElementById("prev-btn").disabled = activeTab === 0;
+  document.getElementById("next-btn").disabled = activeTab === phrasesData.length - 1;
+
+  if (phrase.isOverview) {
+    display.innerHTML = `
+      <div class="space-y-6">
+        <h2 class="text-3xl font-black text-slate-800">🧭 Mapa do Francês Fluido</h2>
+        <p class="text-slate-500 mt-1 text-sm">Este módulo cobre dois grandes grupos de expressões:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-2">💥 Expressões com Coup de…</p>
+            <ul class="text-xs text-blue-900 space-y-1">
+              <li>• Coup de main → ajuda</li>
+              <li>• Coup de tête → impulso</li>
+              <li>• Coup de foudre → paixão à 1ª vista</li>
+              <li>• Coup de fil → ligação rápida</li>
+              <li>• Coup de blues → tristeza</li>
+              <li>• Coup de barre → cansaço súbito</li>
+            </ul>
+          </div>
+          <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4">
+            <p class="text-xs font-bold text-orange-500 uppercase tracking-wider mb-2">🧩 Encadeamentos Complexos</p>
+            <ul class="text-xs text-orange-900 space-y-1">
+              <li>• Les yeux fermés</li>
+              <li>• Nous irons / On ira ensemble…</li>
+              <li>• Ils ont eu des nouvelles</li>
+              <li>• C'est un excellent investissement</li>
+              <li>• Il y a des gens / Y'a des gens…</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">🔎 Como usar este curso</p>
+          <ol class="list-decimal list-inside text-sm text-slate-700 space-y-1">
+            <li>Clique nas abas à esquerda para navegar pelas expressões.</li>
+            <li>Veja a escrita formal, a pronúncia real e como o brasileiro lê.</li>
+            <li>Leia a explicação focando no que muda (ligação? elisão?).</li>
+            <li>Faça o exercício prático em cada aba.</li>
+            <li>Use a aba <span class="font-mono font-bold">🎯 Exercícios Finais</span> para revisar tudo.</li>
+          </ol>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (phrase.isExerciseTab) {
+    display.innerHTML = `
+      <div class="space-y-6">
+        <h2 class="text-3xl font-black text-slate-800">🎯 Exercícios Finais</h2>
+        <p class="text-slate-500 mt-1">Traduza as expressões do português para o francês.</p>
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-slate-800 mb-1">📝 Tradução: Português → Francês</h3>
+          <p class="text-slate-500 text-sm mb-4">Leia a expressão em português e escreva o equivalente em francês.</p>
+          <div id="ex-progress" class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3"></div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+            <p class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-2">🇧🇷 Em Português</p>
+            <p id="ex-question" class="text-2xl font-black text-blue-900"></p>
+          </div>
+          <input id="ex-input" type="text"
+            class="w-full p-3 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 mb-3 text-slate-800 text-lg"
+            placeholder="Escreva em francês..."
+            onkeydown="if(event.key==='Enter') checkFinalAnswer()">
+          <div class="flex gap-3">
+            <button onclick="checkFinalAnswer()" class="flex-1 px-4 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors">✅ Verificar</button>
+            <button onclick="nextFinalQuestion()" class="flex-1 px-4 py-3 rounded-xl bg-slate-700 text-white font-bold hover:bg-slate-800 transition-colors">➡️ Próxima</button>
+          </div>
+          <div id="ex-feedback" class="mt-4 p-4 rounded-xl border-2 hidden text-base"></div>
+        </div>
+      </div>
+    `;
+    initFinalExercise();
+    return;
+  }
+
+  display.innerHTML = `
+    <div class="space-y-5">
+      <div>
+        <h2 class="text-3xl font-black text-slate-800">${phrase.title}</h2>
+        <p class="text-lg text-blue-600 font-semibold mt-1">${phrase.translation}</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">✏️ Escrita</p>
+          <p class="font-mono text-xl font-bold text-slate-800">${phrase.writing}</p>
+        </div>
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4">
+          <p class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-2">🗣️ Pronúncia</p>
+          <p class="font-mono text-xl font-bold text-orange-800">${phrase.native}</p>
+        </div>
+      </div>
+      <div class="bg-green-50 border border-green-200 rounded-2xl p-4">
+        <p class="text-xs font-bold text-green-500 uppercase tracking-wider mb-2">🇧🇷 Como o Brasileiro Aprende</p>
+        <p class="font-mono text-2xl font-black text-green-800">"${phrase.brazilian}"</p>
+      </div>
+      <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4">
+        <p class="text-xs font-bold text-yellow-600 uppercase tracking-wider mb-2">📍 Contexto de Uso</p>
+        <p class="text-yellow-900 font-medium text-sm leading-relaxed">${phrase.context}</p>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+        <p class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-3">🔍 O Que Acontece</p>
+        <p class="text-blue-900 leading-relaxed text-sm">${phrase.explanation}</p>
+      </div>
+      <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+        <p class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">💬 Exemplo</p>
+        <p class="font-semibold text-purple-900 italic">"${phrase.exampleSentence}"</p>
+        <p class="text-purple-600 text-sm mt-1">${phrase.exampleTranslation}</p>
+      </div>
+      <div class="bg-white border-2 border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">✍️ Exercício</p>
+        <div class="bg-slate-50 rounded-xl p-4 mb-4">
+          <p class="text-xs font-semibold text-slate-500 mb-1">📌 Situação:</p>
+          <p class="text-slate-700 text-sm">${phrase.exerciseSituation}</p>
+        </div>
+        <p class="font-bold text-slate-800 mb-1 text-sm">${phrase.exerciseQuestionFr}</p>
+        <p class="text-slate-400 text-xs mb-4 italic">(${phrase.exerciseQuestionPt})</p>
+        <input id="exercise-input" type="text"
+          class="w-full p-3 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 mb-3 text-slate-800"
+          placeholder="Digite sua resposta em francês..."
+          onkeydown="if(event.key==='Enter') checkAnswer(${activeTab})">
+        <button onclick="checkAnswer(${activeTab})"
+          class="w-full px-6 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors text-sm">
+          Verificar Resposta
+        </button>
+        <div id="exercise-feedback" class="mt-3 p-3 rounded-xl border-2 hidden text-sm"></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectTab(i) {
+  activeTab = i;
+  renderTabs();
+  renderContent();
+  document.getElementById("content-display").scrollTop = 0;
+}
+
+function navigate(dir) {
+  const n = activeTab + dir;
+  if (n >= 0 && n < phrasesData.length) selectTab(n);
+}
+
+document.getElementById("prev-btn").onclick = () => navigate(-1);
+document.getElementById("next-btn").onclick = () => navigate(1);
+
+function checkAnswer(tabIndex) {
+  const input = document.getElementById("exercise-input");
+  const feedback = document.getElementById("exercise-feedback");
+  if (!input || !feedback) return;
+  const userAnswer = input.value.trim().toLowerCase();
+  const phrase = phrasesData[tabIndex];
+  const correctAnswers = phrase.exerciseCorrectAnswer.map(a => a.toLowerCase().trim());
+  feedback.classList.remove("hidden","correct-answer","incorrect-answer");
+  input.classList.remove("correct-answer","incorrect-answer");
+  if (correctAnswers.includes(userAnswer)) {
+    feedback.classList.add("correct-answer");
+    input.classList.add("correct-answer");
+    feedback.innerHTML = "✅ <span class='font-bold text-green-800'>Correto! Muito bem!</span>";
+  } else {
+    feedback.classList.add("incorrect-answer");
+    input.classList.add("incorrect-answer");
+    feedback.innerHTML = `❌ <span class='font-bold text-red-800'>Não exatamente.</span> Resposta esperada: <span class='font-mono font-bold text-red-700'>"${phrase.exerciseCorrectAnswer[0]}"</span>`;
+  }
+}
+
+function translationData() {
+  return phrasesData
+    .filter(p => !p.isExerciseTab && !p.isOverview)
+    .map(p => ({ portuguese: p.translation, french: p.exerciseCorrectAnswer }));
+}
+
+let currentFinalIndex = 0;
+let shuffledFinalData = [];
+
+function initFinalExercise() {
+  shuffledFinalData = shuffleArray(translationData());
+  currentFinalIndex = 0;
+  showFinalQuestion();
+}
+
+function showFinalQuestion() {
+  const qEl = document.getElementById("ex-question");
+  const iEl = document.getElementById("ex-input");
+  const fEl = document.getElementById("ex-feedback");
+  const pEl = document.getElementById("ex-progress");
+  if (!qEl || !iEl || !fEl) return;
+  const current = shuffledFinalData[currentFinalIndex];
+  qEl.textContent = current.portuguese;
+  iEl.value = "";
+  iEl.classList.remove("correct-answer","incorrect-answer");
+  fEl.classList.add("hidden");
+  fEl.innerHTML = "";
+  iEl.focus();
+  if (pEl) pEl.textContent = `Questão ${currentFinalIndex + 1} de ${shuffledFinalData.length}`;
+}
+
+function checkFinalAnswer() {
+  const iEl = document.getElementById("ex-input");
+  const fEl = document.getElementById("ex-feedback");
+  if (!iEl || !fEl) return;
+  const userAnswer = iEl.value.trim().toLowerCase();
+  const current = shuffledFinalData[currentFinalIndex];
+  const correctAnswers = current.french.map(a => a.toLowerCase().trim());
+  fEl.classList.remove("hidden","correct-answer","incorrect-answer");
+  iEl.classList.remove("correct-answer","incorrect-answer");
+  if (correctAnswers.includes(userAnswer)) {
+    fEl.classList.add("correct-answer");
+    iEl.classList.add("correct-answer");
+    fEl.innerHTML = "✅ <span class='font-bold text-green-800'>Correto! Excelente!</span>";
+  } else {
+    fEl.classList.add("incorrect-answer");
+    iEl.classList.add("incorrect-answer");
+    fEl.innerHTML = `❌ <span class='font-bold text-red-800'>Não exatamente.</span> Resposta esperada: <span class='font-mono font-bold text-red-700'>"${current.french[0]}"</span>`;
+  }
+}
+
+function nextFinalQuestion() {
+  currentFinalIndex = (currentFinalIndex + 1) % shuffledFinalData.length;
+  showFinalQuestion();
+}
+
+window.onload = () => {
+  activeTab = 0;
+  renderTabs();
+  renderContent();
+};
+</script>
+</body>
+</html>
